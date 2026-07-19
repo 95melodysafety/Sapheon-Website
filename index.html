@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SAPHEON — สกรีนผ้า ออกแบบ จำหน่ายเสื้อเปล่า</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F3F5FA;
+    --paper-2:#E9ECF6;
+    --ink:#1B1F3B;
+    --blue:#2F5FDE;
+    --cyan:#17B8C4;
+    --violet:#7B4FE0;
+    --line: rgba(27,31,59,0.12);
+    --muted:#5B6280;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--paper); color:var(--ink);
+    font-family:'Noto Sans Thai','Work Sans',sans-serif;
+    -webkit-font-smoothing:antialiased; overflow-x:hidden;
+  }
+  h1,h2,h3{ font-family:'Kanit',sans-serif; font-weight:700; letter-spacing:0.01em; line-height:1.1;}
+  .mono{ font-family:'Space Mono', monospace; }
+  a{ color:inherit; text-decoration:none; }
+  ul{ list-style:none; }
+  button{ font-family:inherit; }
+
+  .halftone{
+    background-image: radial-gradient(var(--ink) 1px, transparent 1.4px);
+    background-size: 14px 14px; opacity:0.05; position:absolute; inset:0; pointer-events:none;
+  }
+  .regmark{ width:16px; height:16px; position:relative; flex-shrink:0; opacity:0.6; }
+  .regmark::before,.regmark::after{ content:''; position:absolute; background:currentColor; }
+  .regmark::before{ left:50%; top:0; width:1.4px; height:100%; transform:translateX(-50%);}
+  .regmark::after{ top:50%; left:0; height:1.4px; width:100%; transform:translateY(-50%);}
+  .regmark .circle{ position:absolute; inset:3px; border:1.4px solid currentColor; border-radius:50%; }
+
+  /* ---------- header ---------- */
+  header{
+    position:sticky; top:0; z-index:100;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:16px 5vw; background:rgba(243,245,250,0.9); backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line); flex-wrap:wrap; gap:14px;
+  }
+  .brand{ display:flex; align-items:center; gap:10px; font-family:'Kanit'; font-weight:800; font-size:21px; }
+  .brand .mark{ width:38px; height:38px; border-radius:10px; flex-shrink:0; overflow:hidden; }
+  .brand .mark img{ width:100%; height:100%; object-fit:cover; display:block; }
+  nav{ display:flex; gap:22px; flex-wrap:wrap; }
+  nav button{
+    background:none; border:none; cursor:pointer; font-size:13.5px; font-weight:600;
+    color:var(--muted); letter-spacing:0.02em; padding:4px 2px; position:relative;
+  }
+  nav button::after{ content:''; position:absolute; left:0; bottom:-3px; width:0; height:2px;
+    background:linear-gradient(90deg,var(--blue),var(--violet)); transition:width 0.25s ease; }
+  nav button:hover, nav button.active{ color:var(--ink); }
+  nav button:hover::after, nav button.active::after{ width:100%; }
+  .head-right{ display:flex; align-items:center; gap:14px; }
+  .lang-toggle{
+    display:flex; border:1.5px solid var(--ink); border-radius:20px; overflow:hidden; font-family:'Space Mono'; font-size:12px;
+  }
+  .lang-toggle button{ padding:6px 14px; background:transparent; color:var(--ink); font-weight:700; }
+  .lang-toggle button.on{ background:var(--ink); color:var(--paper); }
+  .cta-btn{
+    background:linear-gradient(90deg,var(--blue),var(--violet)); color:#fff; border:none;
+    padding:11px 20px; font-size:13px; font-weight:700; letter-spacing:0.02em; cursor:pointer;
+    border-radius:8px; transition:transform 0.15s ease, box-shadow 0.2s ease;
+  }
+  .cta-btn:hover{ transform:translateY(-1px); box-shadow:0 8px 20px rgba(47,95,222,0.28); }
+  .cta-btn.ghost{ background:transparent; color:var(--ink); border:1.5px solid var(--ink); box-shadow:none; }
+  .cta-btn.ghost:hover{ background:var(--ink); color:var(--paper); }
+
+  /* ---------- pages ---------- */
+  .page{ display:none; }
+  .page.active{ display:block; }
+  section{ padding:80px 5vw; position:relative; }
+  .section-tag{ font-family:'Space Mono'; font-size:12px; text-transform:uppercase; letter-spacing:0.08em;
+    color:var(--cyan); display:flex; align-items:center; gap:10px; margin-bottom:14px; }
+  .section-head{ margin-bottom:50px; max-width:60ch; }
+  .section-head h2{ font-size:clamp(28px,3.6vw,44px); margin-bottom:14px; }
+  .section-head p{ color:var(--muted); font-size:15.5px; line-height:1.7; }
+
+  /* ---------- hero ---------- */
+  .hero{ display:grid; grid-template-columns:1.05fr 0.95fr; align-items:center; gap:40px;
+    padding:80px 5vw 60px; min-height:76vh; border-bottom:1px solid var(--line); }
+  .trust-badge{ display:inline-flex; align-items:center; gap:8px; font-family:'Space Mono'; font-size:11.5px;
+    background:var(--paper-2); border:1px solid var(--line); padding:6px 12px; border-radius:20px; margin-bottom:22px; color:var(--muted); }
+  .trust-badge .dot{ width:7px; height:7px; border-radius:50%; background:var(--cyan); }
+  .hero h1{ font-size:clamp(38px,5.6vw,72px); }
+  .hero h1 span.grad{ background:linear-gradient(90deg,var(--blue),var(--violet)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .hero p.lede{ margin-top:22px; max-width:48ch; font-size:16.5px; line-height:1.7; color:var(--muted); }
+  .hero-ctas{ margin-top:32px; display:flex; gap:14px; flex-wrap:wrap; }
+  .hero-stats{ display:flex; gap:30px; margin-top:50px; flex-wrap:wrap; }
+  .hero-stats .num{ font-family:'Space Mono'; font-size:24px; font-weight:700; color:var(--violet); }
+  .hero-stats .label{ font-size:11px; text-transform:uppercase; letter-spacing:0.05em; color:var(--muted); margin-top:2px; }
+
+  .garment-wrap{ position:relative; display:flex; align-items:center; justify-content:center; height:480px; }
+  .hero-badge{ position:absolute; bottom:14px; right:6%; width:96px; height:96px; border-radius:16px;
+    overflow:hidden; box-shadow:0 14px 30px rgba(27,31,59,0.22); border:3px solid #fff;
+    transform:rotate(-4deg); animation:badgeIn 0.9s .5s cubic-bezier(.2,.9,.25,1) both; }
+  .hero-badge img{ width:100%; height:100%; object-fit:cover; display:block; }
+  @keyframes badgeIn{ from{ opacity:0; transform:translateY(14px) rotate(-4deg); } to{ opacity:1; transform:translateY(0) rotate(-4deg); } }
+  .tee{ width:320px; height:380px; }
+  .tee svg{ width:100%; height:100%; overflow:visible; }
+  .layer-blue{ fill:var(--blue); mix-blend-mode:multiply; animation:settleA 1.3s cubic-bezier(.2,.9,.25,1) both; }
+  .layer-cyan{ fill:var(--cyan); mix-blend-mode:multiply; animation:settleB 1.3s .16s cubic-bezier(.2,.9,.25,1) both; }
+  .layer-violet{ fill:var(--violet); mix-blend-mode:multiply; animation:settleC 1.3s .32s cubic-bezier(.2,.9,.25,1) both; }
+  @keyframes settleA{ from{transform:translate(-10px,-12px) rotate(-3deg);opacity:0;} to{transform:none;opacity:1;} }
+  @keyframes settleB{ from{transform:translate(10px,10px) rotate(3deg);opacity:0;} to{transform:none;opacity:1;} }
+  @keyframes settleC{ from{transform:translate(-6px,10px) rotate(-2deg);opacity:0;} to{transform:none;opacity:1;} }
+
+  /* ---------- generic grids/cards ---------- */
+  .grid-3{ display:grid; grid-template-columns:repeat(3,1fr); gap:1px; background:var(--line); border:1px solid var(--line); }
+  .grid-4{ display:grid; grid-template-columns:repeat(4,1fr); gap:20px; }
+  .grid-2{ display:grid; grid-template-columns:1fr 1fr; gap:24px; }
+  .card{ background:#fff; padding:32px 28px; }
+  .card .idx{ font-family:'Space Mono'; font-size:12px; color:var(--violet); margin-bottom:14px; }
+  .card h3{ font-family:'Noto Sans Thai'; font-weight:700; font-size:18px; margin-bottom:10px; }
+  .card p{ font-size:14px; line-height:1.7; color:var(--muted); }
+
+  .band{ background:var(--paper-2); border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
+
+  /* ---------- team (about page) ---------- */
+  .team-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:22px; }
+  .team-card{ background:#fff; border:1px solid var(--line); padding:26px; text-align:center; border-radius:10px; }
+  .avatar{ width:64px; height:64px; margin:0 auto 16px; border-radius:50%;
+    background:linear-gradient(135deg,var(--blue),var(--violet)); }
+  .team-card h4{ font-family:'Kanit'; font-size:17px; }
+  .team-card .role{ font-family:'Space Mono'; font-size:11px; color:var(--cyan); margin:6px 0 10px; text-transform:uppercase; }
+  .team-card p{ font-size:13px; color:var(--muted); line-height:1.6; }
+
+  .info-row{ display:flex; gap:16px; align-items:flex-start; padding:18px 0; border-bottom:1px solid var(--line); }
+  .info-row:last-child{ border-bottom:none; }
+  .info-row .label{ font-family:'Space Mono'; font-size:12px; color:var(--muted); width:180px; flex-shrink:0; text-transform:uppercase; }
+  .info-row .val{ font-size:15px; }
+
+  /* ---------- products/services page ---------- */
+  .product-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:20px; }
+  .product-card{ background:#fff; border:1px solid var(--line); border-radius:10px; overflow:hidden; }
+  .product-card .swatch{ aspect-ratio:4/3; }
+  .product-card .body{ padding:18px 18px 22px; }
+  .product-card h4{ font-family:'Kanit'; font-size:16.5px; margin-bottom:6px; }
+  .product-card p{ font-size:13px; color:var(--muted); line-height:1.6; }
+  .product-card .price{ font-family:'Space Mono'; font-size:13px; color:var(--blue); margin-top:10px; font-weight:700; }
+
+  /* ---------- pricing page ---------- */
+  table.price-table{ width:100%; border-collapse:collapse; background:#fff; border:1px solid var(--line); border-radius:10px; overflow:hidden; }
+  table.price-table th, table.price-table td{ padding:16px 20px; text-align:left; border-bottom:1px solid var(--line); font-size:14.5px; }
+  table.price-table th{ font-family:'Space Mono'; font-size:11.5px; text-transform:uppercase; color:var(--muted); background:var(--paper-2); }
+  table.price-table td.price{ font-family:'Space Mono'; font-weight:700; color:var(--violet); }
+  .price-note{ margin-top:18px; font-size:13.5px; color:var(--muted); }
+
+  /* ---------- gallery / portfolio ---------- */
+  .swatch-card{ position:relative; aspect-ratio:3/4; border:1px solid var(--line); overflow:hidden; }
+  .swatch-card .tag{ position:absolute; left:10px; bottom:10px; background:#fff; padding:5px 10px;
+    font-family:'Space Mono'; font-size:10.5px; border:1px solid var(--ink); border-radius:4px; }
+
+  /* ---------- promotions ---------- */
+  .promo-banner{ background:linear-gradient(120deg,var(--blue),var(--violet)); color:#fff; border-radius:14px; padding:40px; margin-bottom:40px; }
+  .promo-banner h3{ font-size:26px; margin-bottom:10px; }
+  .promo-banner p{ opacity:0.9; max-width:60ch; line-height:1.7; }
+  .promo-list{ display:grid; grid-template-columns:repeat(2,1fr); gap:18px; }
+  .promo-item{ display:flex; gap:14px; background:#fff; border:1px solid var(--line); border-radius:10px; padding:20px; }
+  .promo-item .icon{ width:38px; height:38px; border-radius:8px; background:var(--paper-2); flex-shrink:0;
+    display:flex; align-items:center; justify-content:center; font-family:'Space Mono'; font-weight:700; color:var(--blue); }
+  .promo-item h4{ font-family:'Kanit'; font-size:15.5px; margin-bottom:4px; }
+  .promo-item p{ font-size:13px; color:var(--muted); line-height:1.6; }
+
+  /* ---------- articles ---------- */
+  .article-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:24px; }
+  .article-card{ background:#fff; border:1px solid var(--line); border-radius:10px; overflow:hidden; }
+  .article-card .cover{ aspect-ratio:16/9; }
+  .article-card .body{ padding:20px; }
+  .article-card .date{ font-family:'Space Mono'; font-size:11px; color:var(--muted); margin-bottom:8px; }
+  .article-card h4{ font-family:'Kanit'; font-size:16px; margin-bottom:8px; line-height:1.3; }
+  .article-card p{ font-size:13px; color:var(--muted); line-height:1.6; }
+
+  /* ---------- contact/quote ---------- */
+  .quote-band{ background:var(--ink); color:#fff; }
+  .quote-band .section-tag{ color:var(--cyan); }
+  .quote-wrap{ display:grid; grid-template-columns:0.9fr 1.1fr; gap:56px; }
+  .quote-copy p{ color:#B8BDD6; line-height:1.75; max-width:42ch; margin-top:16px; }
+  .contact-line{ margin-top:36px; display:flex; flex-direction:column; gap:14px; font-family:'Space Mono'; font-size:13px; }
+  .contact-line span.k{ color:#7A80A6; }
+  form{ display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  form .full{ grid-column:1/-1; }
+  label{ display:block; font-family:'Space Mono'; font-size:10.5px; text-transform:uppercase; letter-spacing:0.06em; color:#8288AA; margin-bottom:8px; }
+  input,select,textarea{
+    width:100%; background:transparent; border:none; border-bottom:1.5px solid #40456B; color:#fff;
+    font-family:'Noto Sans Thai'; font-size:14.5px; padding:8px 2px; outline:none; transition:border-color 0.2s ease;
+  }
+  input::placeholder, textarea::placeholder{ color:#565c85; }
+  input:focus, select:focus, textarea:focus{ border-color:var(--cyan); }
+  select option{ background:var(--ink); }
+  textarea{ resize:vertical; min-height:64px; }
+  .submit-row{ display:flex; align-items:center; gap:16px; margin-top:4px; flex-wrap:wrap; }
+  .submit-row .cta-btn{ background:linear-gradient(90deg,var(--cyan),var(--blue)); }
+  .form-note{ font-family:'Space Mono'; font-size:11px; color:#7A80A6; }
+  #formMsg{ font-family:'Space Mono'; font-size:12.5px; color:var(--cyan); min-height:18px; }
+
+  footer{ padding:44px 5vw 30px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:22px; align-items:flex-start; }
+  .foot-brand{ font-family:'Kanit'; font-weight:800; font-size:19px; }
+  .foot-col h5{ font-family:'Space Mono'; font-size:11px; text-transform:uppercase; color:var(--muted); margin-bottom:12px; letter-spacing:0.05em; }
+  .foot-col a, .foot-col div{ display:block; font-size:13.5px; margin-bottom:8px; }
+  .foot-col a:hover{ color:var(--blue); }
+  .foot-legal{ font-family:'Space Mono'; font-size:10.5px; color:#8890AA; width:100%; padding-top:22px; margin-top:8px; border-top:1px solid var(--line); }
+
+  @media (max-width:960px){
+    .hero{ grid-template-columns:1fr; }
+    .garment-wrap{ height:340px; order:-1; }
+    .grid-3, .team-grid, .product-grid, .grid-4{ grid-template-columns:repeat(2,1fr); }
+    .grid-2, .quote-wrap, .promo-list, .article-grid{ grid-template-columns:1fr; }
+    form{ grid-template-columns:1fr; }
+    nav{ order:3; width:100%; justify-content:flex-start; overflow-x:auto; }
+  }
+  @media (max-width:600px){
+    .grid-3, .team-grid, .product-grid, .grid-4{ grid-template-columns:1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand"><span class="mark"><img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwMDAgQDAwMEBAQFBgoGBgUFBgwICQcKDgwPDg4MDQ0PERYTDxAVEQ0NExoTFRcYGRkZDxIbHRsYHRYYGRj/2wBDAQQEBAYFBgsGBgsYEA0QGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBj/wAARCAF+ARIDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD7+ooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiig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6zcfb2tmnnuddvprjNtIZYNkzzGSPY7Mw2MOTSp8LvCi3lrczTeJrs2txFdRR33iXUrqISxuHjYxyXDI21lUgMCMgV2VFAHF/wDCrPCaz3ElvN4ntBPPLcvFZeJ9TtohJI7SSFY47hUXLszYUAZJpW+Ffg37Hp1vDDrNt/Z63C289prt9bz4uJRNNvmSYPJvkUMd7NyK7OigDhpfhD4IuXaS8j8QXkpRY0mu/EeozyQhZo5gYnectGfMgibKEH5Bzip0+F3hRby1uZpvE12bW4iuoo77xLqV1EJY3DxsY5LhkbayqQGBGQK7KigDi/8AhVnhNZ7iS3m8T2gnnluXisvE+p20QkkdpJCscdwqLl2ZsKAMk10WgaBpfhjQItG0aGaK0ieSQCa4kuHLSSNI7NJIzOxLuzEsSea0qKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooA//2Q==" alt="Sapheon logo"></span><span data-i18n="brand">SAPHEON</span></div>
+  <nav id="mainNav">
+    <button data-page="home" class="active" data-i18n="nav.home">หน้าแรก</button>
+    <button data-page="about" data-i18n="nav.about">เกี่ยวกับเรา</button>
+    <button data-page="products" data-i18n="nav.products">สินค้า/บริการ</button>
+    <button data-page="pricing" data-i18n="nav.pricing">ราคา</button>
+    <button data-page="portfolio" data-i18n="nav.portfolio">ผลงาน</button>
+    <button data-page="promotions" data-i18n="nav.promotions">โปรโมชั่น</button>
+    <button data-page="articles" data-i18n="nav.articles">บทความ</button>
+    <button data-page="contact" data-i18n="nav.contact">ติดต่อ</button>
+  </nav>
+  <div class="head-right">
+    <div class="lang-toggle">
+      <button id="langTH" class="on" onclick="setLang('th')">TH</button>
+      <button id="langEN" onclick="setLang('en')">EN</button>
+    </div>
+    <button class="cta-btn" onclick="goPage('contact')" data-i18n="nav.cta">ขอใบเสนอราคา</button>
+  </div>
+</header>
+
+<!-- ============ HOME ============ -->
+<div class="page active" data-page="home">
+  <section class="hero">
+    <div class="halftone"></div>
+    <div>
+      <div class="trust-badge"><span class="dot"></span><span data-i18n="home.badge">จดทะเบียนพาณิชย์ · ผู้ผลิตโดยตรง</span></div>
+      <h1 data-i18n="home.h1">สกรีนผ้าคุณภาพ<br><span class="grad" data-i18n="home.h1b">ออกแบบและผลิตครบวงจร</span></h1>
+      <p class="lede" data-i18n="home.lede">รับสกรีนผ้าทุกชนิด ออกแบบลายฟรี พร้อมจำหน่ายเสื้อเปล่าคอกลม คอวี และคอปก สำหรับสั่งพิมพ์ลายของคุณเอง ตั้งแต่ 1 ตัวจนถึงออเดอร์จำนวนมาก</p>
+      <div class="hero-ctas">
+        <button class="cta-btn" onclick="goPage('contact')" data-i18n="home.cta1">ขอใบเสนอราคา</button>
+        <button class="cta-btn ghost" onclick="goPage('portfolio')" data-i18n="home.cta2">ดูผลงาน</button>
+      </div>
+      <div class="hero-stats">
+        <div><div class="num">10.-</div><div class="label" data-i18n="home.stat1">เริ่มต้น/ตัว</div></div>
+        <div><div class="num">0</div><div class="label" data-i18n="home.stat2">ขั้นต่ำการสั่ง</div></div>
+        <div><div class="num">24h</div><div class="label" data-i18n="home.stat3">งานด่วน</div></div>
+      </div>
+    </div>
+    <div class="garment-wrap">
+      <div class="tee">
+        <svg viewBox="0 0 300 340" fill="none">
+          <path d="M90 20 L120 5 Q150 25 180 5 L210 20 L250 55 L225 90 L205 75 L205 320 L95 320 L95 75 L75 90 L50 55 Z"
+                fill="#ffffff" stroke="#1B1F3B" stroke-width="2.5"/>
+          <g class="layer-blue"><circle cx="150" cy="150" r="50"/></g>
+          <g class="layer-cyan"><path d="M112 190 L188 190 L172 240 L128 240 Z"/></g>
+          <g class="layer-violet"><rect x="128" y="118" width="42" height="42" transform="rotate(45 150 140)"/></g>
+        </svg>
+      </div>
+      <div class="hero-badge"><img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwMDAgQDAwMEBAQFBgoGBgUFBgwICQcKDgwPDg4MDQ0PERYTDxAVEQ0NExoTFRcYGRkZDxIbHRsYHRYYGRj/2wBDAQQEBAYFBgsGBgsYEA0QGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBj/wAARCAF+ARIDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD7+ooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiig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6zcfb2tmnnuddvprjNtIZYNkzzGSPY7Mw2MOTSp8LvCi3lrczTeJrs2txFdRR33iXUrqISxuHjYxyXDI21lUgMCMgV2VFAHF/wDCrPCaz3ElvN4ntBPPLcvFZeJ9TtohJI7SSFY47hUXLszYUAZJpW+Ffg37Hp1vDDrNt/Z63C289prt9bz4uJRNNvmSYPJvkUMd7NyK7OigDhpfhD4IuXaS8j8QXkpRY0mu/EeozyQhZo5gYnectGfMgibKEH5Bzip0+F3hRby1uZpvE12bW4iuoo77xLqV1EJY3DxsY5LhkbayqQGBGQK7KigDi/8AhVnhNZ7iS3m8T2gnnluXisvE+p20QkkdpJCscdwqLl2ZsKAMk10WgaBpfhjQItG0aGaK0ieSQCa4kuHLSSNI7NJIzOxLuzEsSea0qKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooA//2Q==" alt="Sapheon mascot logo"></div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="section-head">
+      <div class="section-tag"><span class="regmark"><span class="circle"></span></span><span data-i18n="home.whytag">WHY SAPHEON</span></div>
+      <h2 data-i18n="home.whyh2">ทำไมลูกค้าเลือกเรา</h2>
+    </div>
+    <div class="grid-3">
+      <div class="card"><div class="idx">01</div><h3 data-i18n="home.why1h">จดทะเบียนถูกต้อง</h3><p data-i18n="home.why1p">ดำเนินธุรกิจภายใต้ทะเบียนพาณิชย์ ตรวจสอบได้ ออกใบเสร็จ/ใบกำกับภาษีได้ครบถ้วน</p></div>
+      <div class="card"><div class="idx">02</div><h3 data-i18n="home.why2h">ออกแบบฟรี</h3><p data-i18n="home.why2p">ทีมออกแบบช่วยแยกสีและจัดวางลายให้เหมาะกับเนื้อผ้าโดยไม่มีค่าใช้จ่ายเพิ่ม</p></div>
+      <div class="card"><div class="idx">03</div><h3 data-i18n="home.why3h">ส่งได้ทั่วโลก</h3><p data-i18n="home.why3p">จัดส่งในประเทศและต่างประเทศ พร้อมติดตามสถานะพัสดุทุกขั้นตอน</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <div class="section-tag"><span class="regmark"><span class="circle"></span></span><span data-i18n="home.ptag">PRODUCTS</span></div>
+      <h2 data-i18n="home.ph2">เสื้อเปล่าคุณภาพให้เลือกครบ</h2>
+    </div>
+    <div class="product-grid">
+      <div class="product-card"><div class="swatch" style="background:var(--paper-2); display:flex; align-items:center; justify-content:center;">
+        <svg viewBox="0 0 200 200" width="72%" height="72%"><path d="M60 20 L80 8 Q100 26 120 8 L140 20 L170 46 L150 74 L134 62 L134 190 L66 190 L66 62 L50 74 L30 46 Z" fill="#fff" stroke="#2F5FDE" stroke-width="4"/></svg>
+      </div>
+        <div class="body"><h4 data-i18n="home.p1">เสื้อคอกลม</h4><p data-i18n="home.p1d">ผ้าคอตตอน 100% หลายสีให้เลือก</p><div class="price">10.- / <span data-i18n="unit.piece">ตัว</span></div></div></div>
+      <div class="product-card"><div class="swatch" style="background:var(--paper-2); display:flex; align-items:center; justify-content:center;">
+        <svg viewBox="0 0 200 200" width="72%" height="72%"><path d="M60 20 L80 8 L100 34 L120 8 L140 20 L170 46 L150 74 L134 62 L134 190 L66 190 L66 62 L50 74 L30 46 Z" fill="#fff" stroke="#17B8C4" stroke-width="4"/></svg>
+      </div>
+        <div class="body"><h4 data-i18n="home.p2">เสื้อคอวี</h4><p data-i18n="home.p2d">ทรงสวย ใส่สบาย เหมาะกับงานพิมพ์ลาย</p><div class="price">15.- / <span data-i18n="unit.piece">ตัว</span></div></div></div>
+      <div class="product-card"><div class="swatch" style="background:var(--paper-2); display:flex; align-items:center; justify-content:center;">
+        <svg viewBox="0 0 200 200" width="72%" height="72%">
+          <path d="M60 20 L80 8 Q100 26 120 8 L140 20 L170 46 L150 74 L134 62 L134 190 L66 190 L66 62 L50 74 L30 46 Z" fill="#fff" stroke="#7B4FE0" stroke-width="4"/>
+          <path d="M82 12 L100 34 L84 40 Z" fill="#7B4FE0"/>
+          <path d="M118 12 L100 34 L116 40 Z" fill="#7B4FE0"/>
+          <line x1="100" y1="40" x2="100" y2="130" stroke="#7B4FE0" stroke-width="3"/>
+          <circle cx="100" cy="62" r="3" fill="#7B4FE0"/>
+          <circle cx="100" cy="86" r="3" fill="#7B4FE0"/>
+        </svg>
+      </div>
+        <div class="body"><h4 data-i18n="home.p3">เสื้อคอปก</h4><p data-i18n="home.p3d">เหมาะกับยูนิฟอร์มองค์กร</p><div class="price">35.- / <span data-i18n="unit.piece">ตัว</span></div></div></div>
+      <div class="product-card"><div class="swatch" style="background:var(--paper-2); display:flex; align-items:center; justify-content:center;">
+        <svg viewBox="0 0 200 200" width="72%" height="72%">
+          <path d="M60 20 L80 8 Q100 26 120 8 L140 20 L170 46 L150 74 L134 62 L134 190 L66 190 L66 62 L50 74 L30 46 Z" fill="#fff" stroke="#1B1F3B" stroke-width="4"/>
+          <g style="mix-blend-mode:multiply;">
+            <circle cx="100" cy="100" r="26" fill="#2F5FDE" opacity="0.85"/>
+            <path d="M82 118 L118 118 L110 140 L90 140 Z" fill="#17B8C4" opacity="0.85"/>
+            <rect x="88" y="82" width="24" height="24" transform="rotate(45 100 94)" fill="#7B4FE0" opacity="0.85"/>
+          </g>
+        </svg>
+      </div>
+        <div class="body"><h4 data-i18n="home.p4">เสื้อพิมพ์ลาย</h4><p data-i18n="home.p4d">สกรีนลายตามแบบที่ลูกค้าต้องการ</p><div class="price"><span data-i18n="home.p4price">เริ่มต้นตามแบบ</span></div></div></div>
+    </div>
+  </section>
+</div>
+
+<!-- ============ ABOUT ============ -->
+<div class="page" data-page="about">
+  <section>
+    <div class="section-head">
+      <div class="section-tag"><span class="regmark"><span class="circle"></span></span><span data-i18n="about.tag">ABOUT US</span></div>
+      <h2 data-i18n="about.h2">เกี่ยวกับ SAPHEON</h2>
+      <p data-i18n="about.lede">เราเป็นธุรกิจ SME ด้านสกรีนผ้าและจำหน่ายเสื้อเปล่า ดำเนินกิจการโดยทีมงานที่มีโครงสร้างชัดเจน ตั้งแต่เจ้าของกิจการ ผู้จัดการ จนถึงทีมผลิต</p>
+    </div>
+    <div class="info-row"><div class="label" data-i18n="about.regl">ทะเบียนพาณิชย์</div><div class="val" data-i18n="about.regv">เลขที่ระบุภายหลังยืนยันข้อมูล</div></div>
+    <div class="info-row"><div class="label" data-i18n="about.typel">ประเภทธุรกิจ</div><div class="val" data-i18n="about.typev">SME · สกรีนผ้า / ออกแบบ / จำหน่ายเสื้อเปล่า</div></div>
+    <div class="info-row"><div class="label" data-i18n="about.sizel">ขนาดทีมงาน</div><div class="val" data-i18n="about.sizev">3–8 คน (เจ้าของกิจการ ผู้จัดการ และทีมงาน)</div></div>
+  </section>
+
+  <section class="band">
+    <div class="section-head">
+      <div class="section-tag"><span class="regmark"><span class="circle"></span></span><span data-i18n="about.teamtag">OUR TEAM</span></div>
+      <h2 data-i18n="about.teamh2">โครงสร้างทีมงาน</h2>
+    </div>
+    <div class="team-grid">
+      <div class="team-card"><div class="avatar"></div><h4 data-i18n="about.owner">เจ้าของกิจการ</h4><div class="role" data-i18n="about.ownerrole">FOUNDER</div><p data-i18n="about.ownerp">ดูแลทิศทางธุรกิจและควบคุมคุณภาพโดยรวม</p></div>
+      <div class="team-card"><div class="avatar"></div><h4 data-i18n="about.manager">ผู้จัดการ</h4><div class="role" data-i18n="about.managerrole">MANAGER</div><p data-i18n="about.managerp">ดูแลการผลิต จัดตารางงาน และประสานงานลูกค้า</p></div>
+      <div class="team-card"><div class="avatar"></div><h4 data-i18n="about.staff">ทีมงานผลิต</h4><div class="role" data-i18n="about.staffrole">STAFF</div><p data-i18n="about.staffp">ทีมสกรีนและออกแบบที่ควบคุมคุณภาพทุกขั้นตอน</p></div>
+    </div>
+  </section>
+</div>
+
+<!-- ============ PRODUCTS / SERVICES ============ -->
+<div class="page" data-page="products">
+  <section>
+    <div class="section-head">
+      <div class="section-tag"><span class="regmark"><span class="circle"></span></span><span data-i18n="products.tag">PRODUCTS & SERVICES</span></div>
+      <h2 data-i18n="products.h2">สินค้าและบริการของเรา</h2>
+      <p data-i18n="products.lede">รับสกรีนผ้าทุกชนิด ออกแบบลาย และจำหน่ายเสื้อเปล่าคุณภาพให้เลือกครบทุกทรง</p>
+    </div>
+    <div class="grid-3">
+      <div class="card"><div class="idx" data-i18n="products.s1tag">บริการ 01</div><h3 data-i18n="products.s1h">สกรีนผ้าทุกชนิด</h3><p data-i18n="products.s1p">สกรีนซิลค์สกรีน, DTF, ปัก และเทคนิคอื่นๆ ตามความเหมาะสมของผ้าและงบประมาณ</p></div>
+      <div class="card"><div class="idx" data-i18n="products.s2tag">บริการ 02</div><h3 data-i18n="products.s2h">ออกแบบลาย</h3><p data-i18n="products.s2p">ทีมออกแบบช่วยแปลงไอเดียเป็นไฟล์พร้อมพิมพ์ พร้อมแนะนำสีและตำแหน่งลาย</p></div>
+      <div class="card"><div class="idx" data-i18n="products.s3tag">บริการ 03</div><h3 data-i18n="products.s3h">จำหน่ายเสื้อเปล่า</h3><p data-i18n="products.s3p">เสื้อคอกลม คอวี คอปก เนื้อผ้าหลากหลายให้เลือกตามการใช้งาน</p></div>
+    </div>
+  </section>
+</div>
+
+<!-- ============ PRICING ============ -->
+<div class="page" data-page="pricing">
+  <section>
+    <div class="section-head">
+      <div class="section-tag"><span class="regmark"><span class="circle"></span></span><span data-i18n="pricing.tag">PRICING</span></div>
+      <h2 data-i18n="pricing.h2">ราคาเริ่มต้น</h2>
+      <p data-i18n="pricing.lede">ราคาต่อตัว ยิ่งสั่งจำนวนมากยิ่งคุ้ม (ราคาต่อรองเพิ่มเติมได้เมื่อสั่งเป็นโหล)</p>
+    </div>
+    <table class="price-table">
+      <tr><th data-i18n="pricing.col1">รายการ</th><th data-i18n="pricing.col2">ราคาเริ่มต้น/ตัว</th><th data-i18n="pricing.col3">ราคาสั่งเป็นโหล</th></tr>
+      <tr><td data-i18n="pricing.r1">เสื้อคอกลม (เปล่า)</td><td class="price">10.-</td><td data-i18n="pricing.r1d">ต่อรองราคาลดตามจำนวนโหล</td></tr>
+      <tr><td data-i18n="pricing.r2">เสื้อคอวี (เปล่า)</td><td class="price">15.-</td><td data-i18n="pricing.r2d">ต่อรองราคาลดตามจำนวนโหล</td></tr>
+      <tr><td data-i18n="pricing.r3">เสื้อคอปก (เปล่า)</td><td class="price">35.-</td><td data-i18n="pricing.r3d">ต่อรองราคาลดตามจำนวนโหล</td></tr>
+      <tr><td data-i18n="pricing.r4">ค่าสกรีนลาย</td><td class="price" data-i18n="pricing.r4price">ตามแบบ/จำนวนสี</td><td data-i18n="pricing.r4d">ประเมินหน้างานตามความซับซ้อนของลาย</td></tr>
+    </table>
+    <p class="price-note" data-i18n="pricing.note">* ราคาอาจเปลี่ยนแปลงตามชนิดผ้า จำนวนสี และปริมาณสั่งซื้อ กรุณาขอใบเสนอราคาเพื่อความถูกต้อง</p>
+  </section>
+</div>
+
+<!-- ============ PORTFOLIO ============ -->
+<div class="page" data-page="portfolio">
+  <section>
+    <div class="section-head">
+      <div class="section-tag"><span class="regmark"><span class="circle"></span></span><span data-i18n="folio.tag">PORTFOLIO</span></div>
+      <h2 data-i18n="folio.h2">ผลงานที่ผ่านมา</h2>
+      <p data-i18n="folio.lede">ภาพจริงจากหน้างานและลูกค้าของเรา</p>
+    </div>
+    <div class="grid-4" id="photoGallery">
+      <div class="swatch-card"><img src="product-01.jpg" alt="Sapheon product photo 1" loading="lazy" style="width:100%;height:100%;object-fit:cover;"></div>
+      <div class="swatch-card"><img src="product-02.jpg" alt="Sapheon product photo 2" loading="lazy" style="width:100%;height:100%;object-fit:cover;"></div>
+      <div class="swatch-card"><img src="product-03.jpg" alt="Sapheon product photo 3" loading="lazy" style="width:100%;height:100%;object-fit:cover;"></div>
+      <div class="swatch-card"><img src="product-04.jpg" alt="Sapheon product photo 4" loading="lazy" style="width:100%;height:100%;object-fit:cover;"></div>
+      <div class="swatch-card"><img src="product-05.jpg" alt="Sapheon product photo 5" loading="lazy" style="width:100%;height:100%;object-fit:cover;"></div>
+      <div class="swatch-card"><img src="product-06.jpg" alt="Sapheon product photo 6" loading="lazy" style="width:100%;height:100%;object-fit:cover;"></div>
+      <div class="swatch-card"><img src="product-07.jpg" alt="Sapheon product photo 7" loading="lazy" style="width:100%;height:100%;object-fit:cover;"></div>
+      <div class="swatch-card"><img src="product-08.jpg" alt="Sapheon product photo 8" loading="lazy" style="width:100%;height:100%;object-fit:cover;"></div>
+      <div class="swatch-card"><img src="product-09.jpg" alt="Sapheon product photo 9" loading="lazy" style="width:100%;height:100%;object-fit:cover;"></div>
+      <div class="swatch-card"><img src="product-10.jpg" alt="Sapheon product photo 10" loading="lazy" style="width:100%;height:100%;object-fit:cover;"></div>
+      <div class="swatch-card"><img src="product-11.jpg" alt="Sapheon product photo 11" loading="lazy" style="width:100%;height:100%;object-fit:cover;"></div>
+      <div class="swatch-card"><img src="product-12.jpg" alt="Sapheon product photo 12" loading="lazy" style="width:100%;height:100%;object-fit:cover;"></div>
+      <div class="swatch-card"><img src="product-13.jpg" alt="Sapheon product photo 13" loading="lazy" style="width:100%;height:100%;object-fit:cover;"></div>
+      <div class="swatch-card"><img src="product-14.jpg" alt="Sapheon product photo 14" loading="lazy" style="width:100%;height:100%;object-fit:cover;"></div>
+      <div class="swatch-card"><img src="product-15.jpg" alt="Sapheon product photo 15" loading="lazy" style="width:100%;height:100%;object-fit:cover;"></div>
+      <div class="swatch-card"><img src="product-16.jpg" alt="Sapheon product photo 16" loading="lazy" style="width:100%;height:100%;object-fit:cover;"></div>
+      <div class="swatch-card"><img src="product-17.jpg" alt="Sapheon product photo 17" loading="lazy" style="width:100%;height:100%;object-fit:cover;"></div>
+      <div class="swatch-card"><img src="product-18.jpg" alt="Sapheon product photo 18" loading="lazy" style="width:100%;height:100%;object-fit:cover;"></div>
+      <div class="swatch-card"><img src="product-19.jpg" alt="Sapheon product photo 19" loading="lazy" style="width:100%;height:100%;object-fit:cover;"></div>
+      <div class="swatch-card"><img src="product-20.jpg" alt="Sapheon product photo 20" loading="lazy" style="width:100%;height:100%;object-fit:cover;"></div>
+      <div class="swatch-card"><img src="product-21.jpg" alt="Sapheon product photo 21" loading="lazy" style="width:100%;height:100%;object-fit:cover;"></div>
+      <div class="swatch-card"><img src="product-22.jpg" alt="Sapheon product photo 22" loading="lazy" style="width:100%;height:100%;object-fit:cover;"></div>
+    </div>
+  </section>
+</div>
+
+<!-- ============ PROMOTIONS ============ -->
+<div class="page" data-page="promotions">
+  <section>
+    <div class="promo-banner">
+      <h3 data-i18n="promo.bh">ไม่มีขั้นต่ำ · ออกแบบฟรี · ส่งทั่วโลก</h3>
+      <p data-i18n="promo.bp">สั่งได้ตั้งแต่ 1 ตัว ไม่มีขั้นต่ำ พร้อมออกแบบฟรีจากทีมงาน จัดส่งทั่วประเทศและต่างประเทศ งานด่วนได้ภายใน 24 ชั่วโมง</p>
+    </div>
+    <div class="promo-list">
+      <div class="promo-item"><div class="icon">0</div><div><h4 data-i18n="promo.p1h">ไม่มีขั้นต่ำ</h4><p data-i18n="promo.p1p">สั่งได้ตั้งแต่ 1 ตัว ไม่บังคับจำนวนขั้นต่ำ</p></div></div>
+      <div class="promo-item"><div class="icon">฿0</div><div><h4 data-i18n="promo.p2h">ออกแบบฟรี</h4><p data-i18n="promo.p2p">ทีมออกแบบช่วยจัดไฟล์และแนะนำสีโดยไม่มีค่าใช้จ่าย</p></div></div>
+      <div class="promo-item"><div class="icon">🌍</div><div><h4 data-i18n="promo.p3h">ส่งทั่วโลก</h4><p data-i18n="promo.p3p">จัดส่งทั้งในและต่างประเทศ (นอกโลก ติดตามตอนต่อไป 🚀)</p></div></div>
+      <div class="promo-item"><div class="icon">24h</div><div><h4 data-i18n="promo.p4h">งานด่วน 24 ชม.</h4><p data-i18n="promo.p4p">รองรับงานด่วนสำหรับออเดอร์ที่ต้องการความเร่งด่วน</p></div></div>
+    </div>
+  </section>
+</div>
+
+<!-- ============ ARTICLES ============ -->
+<div class="page" data-page="articles">
+  <section>
+    <div class="section-head">
+      <div class="section-tag"><span class="regmark"><span class="circle"></span></span><span data-i18n="articles.tag">ARTICLES</span></div>
+      <h2 data-i18n="articles.h2">บทความและความรู้</h2>
+    </div>
+    <div class="article-grid">
+      <div class="article-card"><div class="cover" style="background:linear-gradient(135deg,#2F5FDE,#1B1F3B);"></div>
+        <div class="body"><div class="date">14 ก.ค. 2569</div><h4 data-i18n="articles.a1h">เลือกเนื้อผ้าอย่างไรให้เหมาะกับงานสกรีน</h4><p data-i18n="articles.a1p">แนะแนวการเลือกผ้าคอตตอนและผ้าผสมสำหรับงานพิมพ์ลายแต่ละประเภท</p></div></div>
+      <div class="article-card"><div class="cover" style="background:linear-gradient(135deg,#17B8C4,#7B4FE0);"></div>
+        <div class="body"><div class="date">10 ก.ค. 2569</div><h4 data-i18n="articles.a2h">สกรีนซิลค์สกรีน vs DTF ต่างกันอย่างไร</h4><p data-i18n="articles.a2p">เปรียบเทียบข้อดีข้อเสียของแต่ละเทคนิคเพื่อเลือกให้เหมาะกับงบและจำนวนสั่ง</p></div></div>
+      <div class="article-card"><div class="cover" style="background:linear-gradient(135deg,#7B4FE0,#2F5FDE);"></div>
+        <div class="body"><div class="date">2 ก.ค. 2569</div><h4 data-i18n="articles.a3h">เคล็ดลับดูแลเสื้อสกรีนให้ใช้ได้นาน</h4><p data-i18n="articles.a3p">วิธีซักและตากเสื้อพิมพ์ลายให้สีไม่ซีดและลายไม่แตก</p></div></div>
+    </div>
+  </section>
+</div>
+
+<!-- ============ CONTACT / QUOTE ============ -->
+<div class="page" data-page="contact">
+  <section class="quote-band">
+    <div class="quote-wrap">
+      <div class="quote-copy">
+        <div class="section-tag"><span class="regmark"><span class="circle"></span></span><span data-i18n="contact.tag">GET A QUOTE</span></div>
+        <h2 data-i18n="contact.h2">ขอใบเสนอราคา</h2>
+        <p data-i18n="contact.lede">กรอกรายละเอียดงานคร่าวๆ ทีมงานจะติดต่อกลับพร้อมราคาและระยะเวลาผลิตภายใน 1 วันทำการ</p>
+        <div class="contact-line">
+          <div><span class="k" data-i18n="contact.phonel">โทร</span> 061-6685568</div>
+          <div><span class="k" data-i18n="contact.emaill">อีเมล</span> hello@sapheon.co.th</div>
+          <div><span class="k" data-i18n="contact.regl">ทะเบียนพาณิชย์</span> <span data-i18n="contact.regv">ระบุภายหลังยืนยันข้อมูล</span></div>
+        </div>
+      </div>
+      <form id="quoteForm">
+        <div><label data-i18n="contact.name">ชื่อผู้ติดต่อ</label><input type="text" required></div>
+        <div><label data-i18n="contact.phone">เบอร์โทร / Line</label><input type="text" required></div>
+        <div><label data-i18n="contact.type">ประเภทงาน</label>
+          <select>
+            <option data-i18n="contact.opt1">เสื้อทีม / ชมรม</option>
+            <option data-i18n="contact.opt2">เสื้อองค์กร / ยูนิฟอร์ม</option>
+            <option data-i18n="contact.opt3">เสื้ออีเวนต์</option>
+            <option data-i18n="contact.opt4">อื่นๆ</option>
+          </select>
+        </div>
+        <div><label data-i18n="contact.qty">จำนวน (ตัว)</label><input type="number" min="1"></div>
+        <div class="full"><label data-i18n="contact.detail">รายละเอียดเพิ่มเติม</label><textarea placeholder=""></textarea></div>
+        <div class="full submit-row">
+          <button type="submit" class="cta-btn" data-i18n="contact.submit">ส่งคำขอใบเสนอราคา</button>
+          <span class="form-note" data-i18n="contact.free">ไม่มีค่าใช้จ่ายในการขอราคา</span>
+        </div>
+        <div class="full" id="formMsg"></div>
+      </form>
+    </div>
+  </section>
+</div>
+
+<footer>
+  <div>
+    <div class="foot-brand">SAPHEON</div>
+    <div class="form-note mono" style="margin-top:6px;" data-i18n="foot.tagline">โรงพิมพ์สกรีนผ้าและจำหน่ายเสื้อเปล่า</div>
+  </div>
+  <div class="foot-col">
+    <h5 data-i18n="foot.social">ช่องทางติดต่อ</h5>
+    <a href="#">Facebook</a>
+    <a href="#">Instagram</a>
+    <a href="#">Line OA</a>
+  </div>
+  <div class="foot-col">
+    <h5 data-i18n="foot.company">บริษัท</h5>
+    <a href="#" onclick="goPage('about')" data-i18n="nav.about">เกี่ยวกับเรา</a>
+    <a href="#" onclick="goPage('pricing')" data-i18n="nav.pricing">ราคา</a>
+    <a href="#" onclick="goPage('contact')" data-i18n="nav.contact">ติดต่อ</a>
+  </div>
+  <div class="foot-legal" data-i18n="foot.legal">© 2026 SAPHEON — เว็บไซต์อยู่ระหว่างจัดทำ (โครงร่างสำหรับพิจารณา) แทนที่โลโก้ ชื่อ รูปภาพ และเลขทะเบียนพาณิชย์ด้วยข้อมูลจริงก่อนเผยแพร่</div>
+</footer>
+
+<script>
+  function goPage(name){
+    document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active', p.dataset.page===name));
+    document.querySelectorAll('#mainNav button').forEach(b=>b.classList.toggle('active', b.dataset.page===name));
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+  document.querySelectorAll('#mainNav button').forEach(b=>{
+    b.addEventListener('click', ()=>goPage(b.dataset.page));
+  });
+
+  document.getElementById('quoteForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    document.getElementById('formMsg').textContent = currentLang==='th'
+      ? 'รับข้อมูลแล้ว — นี่คือหน้าโครงร่าง ยังไม่ได้เชื่อมระบบส่งจริง'
+      : 'Received — this is a draft page, not yet connected to a live backend.';
+  });
+
+  const dict = {
+    en: {
+      "brand":"SAPHEON",
+      "nav.home":"Home","nav.about":"About","nav.products":"Products & Services","nav.pricing":"Pricing",
+      "nav.portfolio":"Portfolio","nav.promotions":"Promotions","nav.articles":"Articles","nav.contact":"Contact","nav.cta":"Get a Quote",
+      "home.badge":"Registered business · Direct manufacturer",
+      "home.h1":"Quality Fabric Printing,","home.h1b":"Design & Production, End to End",
+      "home.lede":"We screen print on all fabric types with free design support, plus sell blank round-neck, V-neck, and collared shirts ready for your own print — from a single piece to bulk orders.",
+      "home.cta1":"Get a Quote","home.cta2":"View Portfolio",
+      "home.stat1":"starting/piece","home.stat2":"minimum order","home.stat3":"rush service",
+      "home.whytag":"WHY SAPHEON","home.whyh2":"Why customers choose us",
+      "home.why1h":"Properly Registered","home.why1p":"Operating under a registered commercial license — verifiable, with full receipts/tax invoices.",
+      "home.why2h":"Free Design","home.why2p":"Our design team helps with color separation and layout at no extra charge.",
+      "home.why3h":"Worldwide Shipping","home.why3p":"Domestic and international shipping with full tracking at every step.",
+      "home.ptag":"PRODUCTS","home.ph2":"A full range of quality blank shirts",
+      "home.p1":"Round Neck","home.p1d":"100% cotton, multiple colors available",
+      "home.p2":"V-Neck","home.p2d":"Great fit, comfortable for printed designs",
+      "home.p3":"Collared Shirt","home.p3d":"Ideal for company uniforms",
+      "home.p4":"Custom Printed Shirt","home.p4d":"Screen printed to your design",
+      "home.p4price":"Priced by design",
+      "about.tag":"ABOUT US","about.h2":"About SAPHEON",
+      "about.lede":"We are an SME business specializing in fabric screen printing and blank shirt sales, run by a clear team structure from the business owner and manager to the production staff.",
+      "about.regl":"Business Registration","about.regv":"Number to be added once confirmed",
+      "about.typel":"Business Type","about.typev":"SME · Screen printing / Design / Blank shirt sales",
+      "about.sizel":"Team Size","about.sizev":"3–8 people (owner, manager, and staff)",
+      "about.teamtag":"OUR TEAM","about.teamh2":"Team structure",
+      "about.owner":"Business Owner","about.ownerrole":"FOUNDER","about.ownerp":"Oversees business direction and overall quality control.",
+      "about.manager":"Manager","about.managerrole":"MANAGER","about.managerp":"Manages production schedules and coordinates with customers.",
+      "about.staff":"Production Staff","about.staffrole":"STAFF","about.staffp":"Printing and design team ensuring quality at every step.",
+      "products.tag":"PRODUCTS & SERVICES","products.h2":"Our products and services",
+      "products.lede":"Screen printing on all fabric types, design support, and a full range of quality blank shirts.",
+      "products.s1tag":"Service 01","products.s1h":"Fabric Printing","products.s1p":"Silk screen, DTF, embroidery and more — matched to the fabric and your budget.",
+      "products.s2tag":"Service 02","products.s2h":"Design Support","products.s2p":"Our team turns your idea into a print-ready file with color and placement guidance.",
+      "products.s3tag":"Service 03","products.s3h":"Blank Shirt Sales","products.s3p":"Round-neck, V-neck and collared shirts in a range of fabrics for any use case.",
+      "pricing.tag":"PRICING","pricing.h2":"Starting Prices",
+      "pricing.lede":"Price per piece — better value on dozen orders (negotiable pricing for bulk).",
+      "pricing.col1":"Item","pricing.col2":"Starting price/piece","pricing.col3":"Dozen pricing",
+      "pricing.r1":"Round Neck (blank)","pricing.r1d":"Negotiable discount by dozen",
+      "pricing.r2":"V-Neck (blank)","pricing.r2d":"Negotiable discount by dozen",
+      "pricing.r3":"Collared Shirt (blank)","pricing.r3d":"Negotiable discount by dozen",
+      "pricing.r4":"Printing Fee","pricing.r4price":"By design/colors","pricing.r4d":"Assessed based on design complexity",
+      "pricing.note":"* Prices may vary by fabric type, number of colors, and order volume. Please request a formal quote for accuracy.",
+      "folio.tag":"PORTFOLIO","folio.h2":"Past Work","folio.lede":"Real photos from our work and customers.",
+      "folio.i1":"Sports Day Shirts","folio.i2":"Event Shirts","folio.i3":"Company Uniforms","folio.i4":"Graduation Shirts",
+      "promo.bh":"No Minimum · Free Design · Worldwide Shipping",
+      "promo.bp":"Order from just 1 piece with no minimum. Free design support from our team. Domestic and international shipping. Rush service available within 24 hours.",
+      "promo.p1h":"No Minimum","promo.p1p":"Order from just 1 piece, no minimum quantity required.",
+      "promo.p2h":"Free Design","promo.p2p":"Our design team helps prepare files and suggest colors at no charge.",
+      "promo.p3h":"Worldwide Shipping","promo.p3p":"Domestic and international delivery (beyond Earth — stay tuned 🚀).",
+      "promo.p4h":"24-Hour Rush","promo.p4p":"Rush service available for time-sensitive orders.",
+      "articles.tag":"ARTICLES","articles.h2":"Articles & Know-How",
+      "articles.a1h":"Choosing the Right Fabric for Printing","articles.a1p":"A guide to cotton and blended fabrics for different printing needs.",
+      "articles.a2h":"Silk Screen vs DTF: What's the Difference","articles.a2p":"Comparing pros and cons of each technique to match your budget and quantity.",
+      "articles.a3h":"Tips to Make Printed Shirts Last Longer","articles.a3p":"How to wash and dry printed shirts so colors don't fade or crack.",
+      "contact.tag":"GET A QUOTE","contact.h2":"Request a Quote",
+      "contact.lede":"Fill in a few details about your project and our team will get back to you with pricing and lead time within 1 business day.",
+      "contact.phonel":"Phone","contact.emaill":"Email","contact.regl":"Business Reg. No.","contact.regv":"To be added once confirmed",
+      "contact.name":"Contact Name","contact.phone":"Phone / Line","contact.type":"Job Type",
+      "contact.opt1":"Team / Club Shirts","contact.opt2":"Company / Uniform","contact.opt3":"Event Shirts","contact.opt4":"Other",
+      "contact.qty":"Quantity (pcs)","contact.detail":"Additional Details",
+      "contact.submit":"Send Quote Request","contact.free":"No charge to request a quote",
+      "foot.tagline":"Fabric screen printing & blank shirt supplier",
+      "foot.social":"Contact","foot.company":"Company",
+      "foot.legal":"© 2026 SAPHEON — Site under construction (draft for review). Replace logo, brand assets, images and registration number with real details before publishing."
+    }
+  };
+
+  let currentLang = 'th';
+  const originalTH = {};
+  document.querySelectorAll('[data-i18n]').forEach(el=>{ originalTH[el.dataset.i18n] = el.innerHTML; });
+
+  function setLang(lang){
+    currentLang = lang;
+    document.getElementById('langTH').classList.toggle('on', lang==='th');
+    document.getElementById('langEN').classList.toggle('on', lang==='en');
+    document.documentElement.lang = lang;
+    document.querySelectorAll('[data-i18n]').forEach(el=>{
+      const key = el.dataset.i18n;
+      if(lang==='th'){ el.innerHTML = originalTH[key]; }
+      else if(dict.en[key]){ el.innerHTML = dict.en[key]; }
+    });
+  }
+</script>
+
+</body>
+</html>
